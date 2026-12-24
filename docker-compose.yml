@@ -22,5 +22,88 @@ services:
       retries: 12
       start_period: 10s
 
+  redis:
+    image: docker.io/library/redis:7.4
+    container_name: redis
+    profiles: [core]
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  kafka:
+    image: docker.io/apache/kafka:4.4.0
+    container_name: kafka
+    hostname: kafka                      # the broker must resolve its own advertised name
+    profiles: [core]
+    ports: ["9092:9092"]                 # only the HOST door is published
+    volumes: [kafkadata:/var/lib/kafka/data]
+    environment:
+      KAFKA_NODE_ID: "1"
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_LISTENERS: CONTROLLER://:29093,INTERNAL://:29092,HOST://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m # the broker's default is a 1 GB heap
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR: "1"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "KAFKA_HEAP_OPTS=-Xmx128m /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 30s
+
+  kafka-init:
+    image: docker.io/apache/kafka:4.4.0
+    container_name: kafka-init
+    profiles: [core]
+    depends_on:
+      kafka: { condition: service_healthy }
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        T=/opt/kafka/bin/kafka-topics.sh
+        mk() { $$T --bootstrap-server kafka:29092 --create --if-not-exists --partitions 3 --replication-factor 1 "$$@"; }
+        mk --topic transfer.events.v1
+        mk --topic ledger.events.v1
+        mk --topic customer.events.v1
+        mk --topic audit.anchors.v1 --config cleanup.policy=compact
+        $$T --bootstrap-server kafka:29092 --list --exclude-internal
+        touch /tmp/topics-ready
+        exec tail -f /dev/null
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /tmp/topics-ready"]
+      interval: 3s
+      retries: 40
+    stop_grace_period: 1s
+
+  kafka-ui:
+    image: docker.io/provectuslabs/kafka-ui:v0.7.2
+    container_name: kafka-ui
+    profiles: [tools]
+    depends_on:
+      kafka: { condition: service_healthy }
+      kafka-init: { condition: service_healthy }
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      JAVA_OPTS: -Xms128m -Xmx256m
+    ports: ["8090:8080"]
+
 volumes:
   pgdata:
+  kafkadata:

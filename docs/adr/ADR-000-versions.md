@@ -23,6 +23,8 @@ The course pins the versions in the **Pinned** column. Every lesson was written 
 | NullAway | 0.14.4 | 0.14.4 | Maven Central | needs Error Prone 2.36+ |
 | JaCoCo | 0.8.16 | 0.8.16 | Maven Central | |
 | Spotless (Maven plugin) | 3.12.0 | 3.12.0 | Maven Central | google-java-format is chosen in lesson 13 |
+| google-java-format | 2.0.0 | 2.0.0 | Maven Central | Spotless formatter (lesson 13). 1.33.0, 1.35.0 and 1.36.1 also ran with Spotless 3.12.0 on JDK 25; 1.37.0 failed with `InvocationTargetException` (cause not diagnosed). 2.0.0 reformats more code than 1.x |
+| maven-build-cache-extension | 1.3.0 | n/a | Maven Central | `.mvn/extensions.xml` (lesson 13) |
 | Testcontainers | 2.0.5 | 2.0.5 | Boot BOM | artifacts `testcontainers-postgresql`, `testcontainers-kafka` |
 | JUnit (BOM) | 6.1.3 | 6.1.3 | Boot BOM | |
 | ArchUnit | 1.5.1 | 1.5.1 | Maven Central | `archunit-junit5` |

@@ -15,3 +15,10 @@ function Invoke-Compose {
     $file = Join-Path (Get-RepoRoot) 'docker-compose.yml'
     Invoke-Native 'podman' (@('compose', '-p', 'banking', '-f', $file) + $Arguments)
 }
+
+function Get-Mvnw { Join-Path (Get-RepoRoot) $(if ($IsWindows) { 'mvnw.cmd' } else { 'mvnw' }) }
+function Invoke-Mvnw {
+    param([Parameter(Mandatory)][string[]]$Arguments)
+    Push-Location (Get-RepoRoot)
+    try { Invoke-Native (Get-Mvnw) $Arguments } finally { Pop-Location }
+}

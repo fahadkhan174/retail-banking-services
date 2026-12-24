@@ -5,5 +5,3 @@ frontend/src/api/generated/
 *.iml
 .idea/
 .vscode/
-.solutions-backup/
-.bob/

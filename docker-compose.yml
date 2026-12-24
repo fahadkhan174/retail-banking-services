@@ -1,0 +1,26 @@
+name: banking
+
+services:
+  postgres:
+    image: docker.io/library/postgres:17
+    container_name: postgres
+    profiles: [core]
+    command: ["postgres", "-c", "max_connections=200"]   # 4 pools of 20 + Keycloak + Flyway can pass the default 100
+    environment:
+      POSTGRES_PASSWORD: dev        # dev only; user defaults to "postgres"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1 on purpose: while init.sql runs, a temporary server listens on a socket only.
+      # A TCP check turns healthy only after init is finished.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  pgdata:

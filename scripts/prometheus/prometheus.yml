@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: prometheus                 # Prometheus watching itself
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: host-services              # services run by ./dev.ps1 dev live on Windows
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['host.containers.internal:8101']

@@ -132,6 +132,29 @@ services:
       retries: 12
       start_period: 60s
 
+  jaeger:
+    image: docker.io/jaegertracing/jaeger:2.23.0
+    container_name: jaeger
+    profiles: [obs]
+    mem_limit: 512m
+    ports:
+      - "16686:16686"   # UI
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP: our services use this one (lesson 60)
+  prometheus:
+    image: docker.io/prom/prometheus:v3.16.0
+    container_name: prometheus
+    profiles: [obs]
+    mem_limit: 512m
+    ports: ["9090:9090"]
+    volumes:
+      - ./scripts/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      test: ["CMD", "promtool", "check", "ready", "--url=http://localhost:9090"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
 volumes:
   pgdata:
   kafkadata:

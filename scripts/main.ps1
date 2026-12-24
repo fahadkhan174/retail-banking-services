@@ -1,6 +1,7 @@
 param(
     [Parameter(Position = 0)][string]$Task = 'help',
-    [string]$Module, [string]$Service, [string]$Topic
+    [string]$Module, [string]$Service, [string]$Topic,
+    [switch]$Follow, [switch]$Lite, [int[]]$Only, [switch]$IncludeStretch
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

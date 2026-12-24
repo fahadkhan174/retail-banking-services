@@ -104,6 +104,34 @@ services:
       JAVA_OPTS: -Xms128m -Xmx256m
     ports: ["8090:8080"]
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: keycloak
+    profiles: [core]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: keycloak_owner      # Keycloak creates its own tables, so it needs the owner role
+      KC_DB_PASSWORD: dev
+      KC_HOSTNAME: http://localhost:8081
+      KC_HEALTH_ENABLED: "true"           # health endpoints, served on the management port 9000
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
+    ports: ["8081:8080"]
+    mem_limit: 1g
+    depends_on:
+      postgres: { condition: service_healthy }
+    volumes:
+      - ./scripts/keycloak/realm-export.json:/opt/keycloak/data/import/banking-realm.json:ro
+    healthcheck:     # the image has no curl, so a bash-only check; it accepts HTTP/1.0 and 1.1 answers
+      test: ["CMD-SHELL", "{ printf 'HEAD /health/ready HTTP/1.0\\r\\n\\r\\n' >&0; grep -q 'HTTP/1\\.[01] 200'; } 0<>/dev/tcp/localhost/9000"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
 volumes:
   pgdata:
   kafkadata:

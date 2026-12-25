@@ -19,11 +19,11 @@ The course pins the versions in the **Pinned** column. Every lesson was written 
 | Spring Cloud Gateway Server MVC | 5.1.0 | 5.1.1 | BOM above | `spring-cloud-starter-gateway-server-webmvc` |
 | springdoc | 3.2.1 | 3.3.0 | Maven Central | only the `-api` artifact in services (lesson 17) |
 | openapi-generator (Maven plugin) | 7.28.0 | 7.28.0 | Maven Central, generator docs v7.28.0 | `useSpringBoot4` + `useJackson3` exist |
-| Error Prone | 2.53.0 | 2.54.0 | lesson 14 | needs JDK 21+ |
-| NullAway | 0.14.4 | 0.14.4 | Maven Central | needs Error Prone 2.36+ |
-| JaCoCo | 0.8.16 | 0.8.16 | Maven Central | |
 | Spotless (Maven plugin) | 3.12.0 | 3.12.0 | Maven Central | google-java-format is chosen in lesson 13 |
 | google-java-format | 2.0.0 | 2.0.0 | Maven Central | Spotless formatter (lesson 13). 1.33.0, 1.35.0 and 1.36.1 also ran with Spotless 3.12.0 on JDK 25; 1.37.0 failed with `InvocationTargetException` (cause not diagnosed). 2.0.0 reformats more code than 1.x |
+| Error Prone (compiler plugin) | 2.53.0 | 2.54.0 | Maven Central | lesson 14; needs JDK 21+; every `-Xep...` flag inside the one `-Xplugin:ErrorProne` argument; `.mvn/jvm.config` required on JDK 25 (proved, lesson 14) |
+| NullAway | 0.14.4 | 0.14.4 | Maven Central | lesson 14; needs Error Prone 2.36+; checks only `@NullMarked` packages |
+| JaCoCo | 0.8.16 | 0.8.16 | Maven Central | lesson 14; 80% line and branch on `domain`, `command`, `query` |
 | maven-build-cache-extension | 1.3.0 | n/a | Maven Central | `.mvn/extensions.xml` (lesson 13) |
 | Testcontainers | 2.0.5 | 2.0.5 | Boot BOM | artifacts `testcontainers-postgresql`, `testcontainers-kafka` |
 | JUnit (BOM) | 6.1.3 | 6.1.3 | Boot BOM | |

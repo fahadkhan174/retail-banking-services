@@ -6,3 +6,6 @@
 - Full rules: prompt.md §9. Course: lessons/README.md.
 - Format code with `./dev.ps1 format` (Spotless fails the build on unformatted code).
 - Never delete `.gitattributes`: it keeps line endings the same on every machine.
+- Every new package gets a `@NullMarked` `package-info.java` (`docs/exercises/package-info-check.ps1` checks it).
+- No `@SuppressWarnings` for Error Prone or NullAway: change the code, or write an ADR.
+- Prove a gate with `clean verify`: the build cache and an old `jacoco.exec` can hide a weak test.
